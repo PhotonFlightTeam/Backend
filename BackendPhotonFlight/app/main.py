@@ -3,12 +3,19 @@ import logging
 import psycopg
 from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Request
-from app.routers.maps import router
+from app.routers import (
+    anomalies,
+    drones,
+    lidar,
+    pictures,
+    users,
+    maps,
+)
+
 
 #start by creating the application for the backend
 app = FastAPI(title="PhotonFlight Data API", version = "0.1.0")
-#add the endpoints of map to the applicaiton
-app.include_router(router)
+
 
 @app.get("/health", tags=["Health"])
 def health():
@@ -21,3 +28,6 @@ def database_error(request: Request, error: psycopg.Error):
     logging.getLogger(__name__).error("Database operation failed: %s", type(error).__name__)
     return JSONResponse(status_code = 503, content={"detail": "Database operation unavailable."})
 
+# Make the new endpoints available in the application.
+for entity in (maps, drones, lidar, pictures, anomalies, users):
+    app.include_router(entity.router)
